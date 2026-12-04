@@ -28,6 +28,7 @@ pub enum Rarity {
     Legendary,
 }
 
+#[derive(Debug)]
 pub struct Item {
     name: String,
     rarity: Rarity,
@@ -36,13 +37,21 @@ pub struct Item {
 }
 
 impl Item {
-    fn new(name: &str, rarity: Rarity, weight: f64, value: impl Into<Gold>) -> Self {
+    pub fn new(name: &str, rarity: Rarity, weight: f64, value: impl Into<Gold>) -> Self {
         Self {
             name: name.into(),
             rarity,
             weight,
             value: value.into(),
         }
+    }
+
+    pub fn weight(&self) -> f64 {
+        self.weight
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -76,5 +85,21 @@ mod tests {
         assert_eq!(item.value, 5);
         assert_eq!(item.value, Gold(5));
         assert_eq!(format!("{}", item), "Iron Sword (Common, 1.5 lbs, 5 gold)");
+    }
+
+    // weight()
+    #[test]
+    fn weight_returns_the_correct_weight() {
+        let item = Item::new("Iron Sword", Rarity::Common, 1.5, 5);
+
+        assert_eq!(item.weight(), 1.5);
+    }
+
+    // name()
+    #[test]
+    fn name_returns_the_correct_name() {
+        let item = Item::new("Iron Sword", Rarity::Common, 1.5, 5);
+
+        assert_eq!(item.name(), "Iron Sword");
     }
 }

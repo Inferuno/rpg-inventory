@@ -1,23 +1,23 @@
 use crate::item::Item;
 
-struct Backpack {
+pub struct Backpack {
     items: Vec<Item>,
     max_weight: f64,
 }
 
 impl Backpack {
-    fn new(max_weight: f64) -> Self {
+    pub fn new(max_weight: f64) -> Self {
         Self {
             items: Vec::new(),
             max_weight,
         }
     }
 
-    fn total_weight(&self) -> f64 {
+    pub fn total_weight(&self) -> f64 {
         self.items.iter().map(|item| item.weight()).sum()
     }
 
-    fn add(&mut self, item: Item) -> Result<(), Item> {
+    pub fn add(&mut self, item: Item) -> Result<(), Item> {
         if self.total_weight() + item.weight() > self.max_weight {
             Err(item)
         } else {
@@ -26,14 +26,21 @@ impl Backpack {
         }
     }
 
-    fn heaviest(&self) -> Option<&Item> {
+    pub fn heaviest(&self) -> Option<&Item> {
         self.items
             .iter()
             .max_by(|a, b| a.weight().total_cmp(&b.weight()))
     }
+
+    pub fn remove(&mut self, name: &str) -> Option<Item> {
+        self.items
+            .iter()
+            .position(|item| item.name() == name)
+            .map(|index| self.items.remove(index))
+    }
 }
 
-fn heavier<'a>(first: &'a Item, second: &'a Item) -> &'a Item {
+pub fn heavier<'a>(first: &'a Item, second: &'a Item) -> &'a Item {
     if first.weight() > second.weight() {
         first
     } else {
@@ -145,5 +152,30 @@ mod tests {
 
         assert_eq!(bag.heaviest().unwrap().name(), "Shield");
         assert_eq!(bag.total_weight(), 5.0);
+    }
+
+    // remove()
+    #[test]
+    fn removing_an_item_takes_it_off_the_list() {
+        let mut bag = starter_bag();
+
+        assert_eq!(bag.remove("Shield").unwrap().name(), "Shield");
+        assert_eq!(bag.total_weight(), 2.0);
+    }
+
+    #[test]
+    fn removing_a_missing_item_nothing_does_nothing() {
+        let mut bag = starter_bag();
+
+        assert!(bag.remove("Bow").is_none());
+        assert_eq!(bag.total_weight(), 5.0);
+    }
+
+    #[test]
+    fn removing_something_removes_it_fully() {
+        let mut bag = starter_bag();
+        bag.remove("Shield");
+
+        assert!(bag.remove("Shield").is_none());
     }
 }

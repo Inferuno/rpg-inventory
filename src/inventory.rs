@@ -38,6 +38,10 @@ impl Backpack {
             .position(|item| item.name() == name)
             .map(|index| self.items.remove(index))
     }
+
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        self.items.iter().find(|item| item.name() == name)
+    }
 }
 
 pub fn heavier<'a>(first: &'a Item, second: &'a Item) -> &'a Item {
@@ -177,5 +181,20 @@ mod tests {
         bag.remove("Shield");
 
         assert!(bag.remove("Shield").is_none());
+    }
+
+    // find()
+    #[test]
+    fn find_finds_something_that_exists() {
+        let bag = starter_bag();
+
+        assert_eq!(bag.find("Sword").unwrap().name(), "Sword");
+    }
+
+    #[test]
+    fn find_finds_nothing_when_there_is_nothing() {
+        let bag = starter_bag();
+
+        assert!(bag.find("Bow").is_none());
     }
 }

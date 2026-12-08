@@ -56,6 +56,7 @@ pub fn heavier<'a>(first: &'a Item, second: &'a Item) -> &'a Item {
 mod tests {
     use super::*;
     use crate::item::Rarity;
+    use crate::loadout::{self, Loadout};
 
     fn starter_bag() -> Backpack {
         let mut bag = Backpack::new(10.0);
@@ -196,5 +197,16 @@ mod tests {
         let bag = starter_bag();
 
         assert!(bag.find("Bow").is_none());
+    }
+
+    // loadout from a bag
+    #[test]
+    fn loadout_can_borrow_from_a_bag() {
+        let mut bag = starter_bag();
+        let loadout = Loadout::new(bag.find("Sword").unwrap(), bag.find("Shield").unwrap());
+
+        bag.add(Item::new("Potion", Rarity::Common, 2.0, 3));
+
+        assert_eq!(loadout.total_weight(), 4.5);
     }
 }
